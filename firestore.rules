@@ -1,0 +1,216 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Reusable Hardened Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdminEmail() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'iybmickey@gmail.com' ||
+        request.auth.token.email == 'epicwalls786@gmail.com' ||
+        request.auth.token.email == 'Epicwalls786@gmail.com'
+      );
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdminEmail() || (
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // --- Validation Blueprints ---
+    function isValidProduct(data) {
+      let reqKeys = [
+        'id', 'name', 'category', 'priceInr', 'weightKg',
+        'lengthCm', 'breadthCm', 'heightCm', 'rollCoverage',
+        'material', 'description', 'imageUrl', 'stockQty',
+        'inStock', 'featured', 'createdAt', 'updatedAt'
+      ];
+      let allowedKeys = [
+        'id', 'name', 'category', 'priceInr', 'weightKg',
+        'lengthCm', 'breadthCm', 'heightCm', 'rollCoverage',
+        'material', 'finish', 'description', 'imageUrl', 'stockQty',
+        'inStock', 'featured', 'createdAt', 'updatedAt'
+      ];
+      return data.keys().hasAll(reqKeys)
+        && data.keys().hasOnly(allowedKeys)
+        && isValidId(data.id)
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 120
+        && data.category in ['Epic Walls', 'Soho Wallpaper', 'Iconic Wallpaper', '3D Panel', 'Head Cushion']
+        && (data.priceInr is int || data.priceInr is float) && data.priceInr >= 1 && data.priceInr <= 500000
+        && (data.weightKg is int || data.weightKg is float) && data.weightKg >= 0.1 && data.weightKg <= 100
+        && (data.lengthCm is int || data.lengthCm is float) && data.lengthCm >= 1 && data.lengthCm <= 500
+        && (data.breadthCm is int || data.breadthCm is float) && data.breadthCm >= 1 && data.breadthCm <= 500
+        && (data.heightCm is int || data.heightCm is float) && data.heightCm >= 1 && data.heightCm <= 500
+        && data.rollCoverage is string && data.rollCoverage.size() >= 2 && data.rollCoverage.size() <= 80
+        && data.material is string && data.material.size() >= 2 && data.material.size() <= 80
+        && (!('finish' in data) || (data.finish is string && data.finish.size() <= 60))
+        && data.description is string && data.description.size() >= 10 && data.description.size() <= 1500
+        && data.imageUrl is string && data.imageUrl.size() >= 1 && data.imageUrl.size() <= 650000
+        && (data.stockQty is int || data.stockQty is float) && data.stockQty >= 0 && data.stockQty <= 100000
+        && data.inStock is bool
+        && data.featured is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStoreSettings(data) {
+      let reqKeys = ['pickupPincode', 'upiId', 'merchantName', 'updatedAt'];
+      let allowedKeys = ['pickupPincode', 'upiId', 'merchantName', 'customQrImageUrl', 'updatedAt'];
+      return data.keys().hasAll(reqKeys)
+        && data.keys().hasOnly(allowedKeys)
+        && data.pickupPincode is string && data.pickupPincode.size() == 6 && data.pickupPincode.matches('^[1-9][0-9]{5}$')
+        && data.upiId is string && data.upiId.size() >= 3 && data.upiId.size() <= 100
+        && data.merchantName is string && data.merchantName.size() >= 2 && data.merchantName.size() <= 80
+        && (!('customQrImageUrl' in data) || (data.customQrImageUrl is string && data.customQrImageUrl.size() <= 650000))
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidOrder(data) {
+      let reqKeys = [
+        'id', 'orderNumber', 'userId', 'customerName', 'customerEmail',
+        'customerPhone', 'addressLine', 'city', 'state', 'pincode',
+        'items', 'totalQuantity', 'totalWeightKg', 'subtotalInr',
+        'shippingInr', 'totalInr', 'courierName', 'shippingSource',
+        'paymentScreenshotUrl', 'status', 'createdAt', 'updatedAt'
+      ];
+      let allowedKeys = [
+        'id', 'orderNumber', 'userId', 'customerName', 'customerEmail',
+        'customerPhone', 'addressLine', 'city', 'state', 'pincode',
+        'items', 'totalQuantity', 'totalWeightKg', 'subtotalInr',
+        'shippingInr', 'totalInr', 'courierName', 'shippingSource',
+        'utrReference', 'paymentScreenshotUrl', 'status', 'createdAt', 'updatedAt'
+      ];
+      return data.keys().hasAll(reqKeys)
+        && data.keys().hasOnly(allowedKeys)
+        && isValidId(data.id)
+        && data.orderNumber is string && data.orderNumber.size() >= 4 && data.orderNumber.size() <= 32
+        && isValidId(data.userId)
+        && data.customerName is string && data.customerName.size() >= 2 && data.customerName.size() <= 100
+        && data.customerEmail is string && data.customerEmail.size() >= 3 && data.customerEmail.size() <= 120
+        && data.customerPhone is string && data.customerPhone.size() >= 8 && data.customerPhone.size() <= 20 && data.customerPhone.matches('^[0-9+\\-\\s]{8,20}$')
+        && data.addressLine is string && data.addressLine.size() >= 5 && data.addressLine.size() <= 300
+        && data.city is string && data.city.size() >= 2 && data.city.size() <= 80
+        && data.state is string && data.state.size() >= 2 && data.state.size() <= 80
+        && data.pincode is string && data.pincode.size() == 6 && data.pincode.matches('^[1-9][0-9]{5}$')
+        && data.items is list && data.items.size() >= 1 && data.items.size() <= 25
+        && data.items[0] is map
+        && data.items[0].productId is string && data.items[0].productId.size() <= 128
+        && data.items[0].quantity is int && data.items[0].quantity >= 1
+        && data.totalQuantity is int && data.totalQuantity >= 1 && data.totalQuantity <= 500
+        && (data.totalWeightKg is int || data.totalWeightKg is float) && data.totalWeightKg >= 0.1 && data.totalWeightKg <= 5000
+        && (data.subtotalInr is int || data.subtotalInr is float) && data.subtotalInr >= 1 && data.subtotalInr <= 5000000
+        && (data.shippingInr is int || data.shippingInr is float) && data.shippingInr >= 0 && data.shippingInr <= 500000
+        && (data.totalInr is int || data.totalInr is float) && data.totalInr >= 1 && data.totalInr <= 5500000
+        && data.courierName is string && data.courierName.size() >= 2 && data.courierName.size() <= 100
+        && data.shippingSource in ['shiprocket_live', 'estimated_rate_card']
+        && (!('utrReference' in data) || (data.utrReference is string && data.utrReference.size() <= 80))
+        && data.paymentScreenshotUrl is string && data.paymentScreenshotUrl.size() >= 20 && data.paymentScreenshotUrl.size() <= 700000
+        && data.status in ['pending_verification', 'payment_verified', 'dispatched', 'cancelled']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+
+    // Connection test check
+    match /test/{docId} {
+      allow get: if docId == 'connection';
+    }
+
+    // Public catalog; Admin-only mutations
+    match /products/{productId} {
+      allow get: if isValidId(productId);
+      allow list: if true;
+      allow create: if isAdmin()
+        && isValidId(productId)
+        && isValidProduct(incoming())
+        && incoming().id == productId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(productId)
+        && isValidProduct(incoming())
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'category', 'priceInr', 'weightKg', 'lengthCm',
+          'breadthCm', 'heightCm', 'rollCoverage', 'material',
+          'finish', 'description', 'imageUrl', 'stockQty',
+          'inStock', 'featured', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(productId);
+    }
+
+    // Store settings (pickup pin code, UPI QR details)
+    match /settings/{settingId} {
+      allow get: if settingId == 'store';
+      allow create: if isAdmin()
+        && settingId == 'store'
+        && isValidStoreSettings(incoming())
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && settingId == 'store'
+        && isValidStoreSettings(incoming())
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'pickupPincode', 'upiId', 'merchantName', 'customQrImageUrl', 'updatedAt'
+        ]);
+    }
+
+    // Customer orders (PII isolated to owner or Admin; list avoids DB reads)
+    match /orders/{orderId} {
+      allow get: if isSignedIn() && isValidId(orderId) && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isBootstrappedAdminEmail());
+      allow create: if isVerifiedUser()
+        && isValidId(orderId)
+        && isValidOrder(incoming())
+        && incoming().id == orderId
+        && incoming().userId == request.auth.uid
+        && incoming().status == 'pending_verification'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(orderId)
+        && isValidOrder(incoming())
+        && incoming().id == existing().id
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(orderId);
+    }
+
+    // Admin registry
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && isValidId(adminId) && (request.auth.uid == adminId || isAdmin());
+      allow list: if isBootstrappedAdminEmail();
+    }
+  }
+}

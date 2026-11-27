@@ -1,0 +1,329 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "Wallpaper, 3D panel, or head cushion product listed in the Epic Walls storefront.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Epic Walls",
+            "Soho Wallpaper",
+            "Iconic Wallpaper",
+            "3D Panel",
+            "Head Cushion"
+          ]
+        },
+        "priceInr": {
+          "type": "number"
+        },
+        "weightKg": {
+          "type": "number"
+        },
+        "lengthCm": {
+          "type": "number"
+        },
+        "breadthCm": {
+          "type": "number"
+        },
+        "heightCm": {
+          "type": "number"
+        },
+        "rollCoverage": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "material": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "finish": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "description": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 1500
+        },
+        "imageUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 650000
+        },
+        "stockQty": {
+          "type": "number"
+        },
+        "inStock": {
+          "type": "boolean"
+        },
+        "featured": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "category",
+        "priceInr",
+        "weightKg",
+        "lengthCm",
+        "breadthCm",
+        "heightCm",
+        "rollCoverage",
+        "material",
+        "description",
+        "imageUrl",
+        "stockQty",
+        "inStock",
+        "featured",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StoreSettings": {
+      "title": "StoreSettings",
+      "description": "Public store configuration for Shiprocket pickup pin code and UPI payment QR details.",
+      "type": "object",
+      "properties": {
+        "pickupPincode": {
+          "type": "string",
+          "maxLength": 6,
+          "pattern": "^[1-9][0-9]{5}$"
+        },
+        "upiId": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 100
+        },
+        "merchantName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "customQrImageUrl": {
+          "type": "string",
+          "maxLength": 650000
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "pickupPincode",
+        "upiId",
+        "merchantName",
+        "updatedAt"
+      ]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer order with Shiprocket shipping details and uploaded QR payment confirmation screenshot.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "orderNumber": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 32
+        },
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "customerEmail": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "customerPhone": {
+          "type": "string",
+          "maxLength": 20,
+          "pattern": "^[0-9+\\-\\s]{8,20}$"
+        },
+        "addressLine": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 300
+        },
+        "city": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "state": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "pincode": {
+          "type": "string",
+          "maxLength": 6,
+          "pattern": "^[1-9][0-9]{5}$"
+        },
+        "items": {
+          "type": "array"
+        },
+        "totalQuantity": {
+          "type": "number"
+        },
+        "totalWeightKg": {
+          "type": "number"
+        },
+        "subtotalInr": {
+          "type": "number"
+        },
+        "shippingInr": {
+          "type": "number"
+        },
+        "totalInr": {
+          "type": "number"
+        },
+        "courierName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "shippingSource": {
+          "type": "string",
+          "enum": [
+            "shiprocket_live",
+            "estimated_rate_card"
+          ]
+        },
+        "utrReference": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "paymentScreenshotUrl": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 700000
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pending_verification",
+            "payment_verified",
+            "dispatched",
+            "cancelled"
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "orderNumber",
+        "userId",
+        "customerName",
+        "customerEmail",
+        "customerPhone",
+        "addressLine",
+        "city",
+        "state",
+        "pincode",
+        "items",
+        "totalQuantity",
+        "totalWeightKg",
+        "subtotalInr",
+        "shippingInr",
+        "totalInr",
+        "courierName",
+        "shippingSource",
+        "paymentScreenshotUrl",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized store administrator record keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": {
+        "$ref": "#/entities/Product"
+      },
+      "description": "Catalog of wallpapers, 3D panels, and head cushions."
+    },
+    "/settings/{settingId}": {
+      "schema": {
+        "$ref": "#/entities/StoreSettings"
+      },
+      "description": "Storefront shipping origin and UPI QR settings (document ID: store)."
+    },
+    "/orders/{orderId}": {
+      "schema": {
+        "$ref": "#/entities/Order"
+      },
+      "description": "Customer orders containing delivery address, shipping calculation, and payment screenshot."
+    },
+    "/admins/{adminId}": {
+      "schema": {
+        "$ref": "#/entities/AdminUser"
+      },
+      "description": "Admin role records for Epic Walls store management."
+    }
+  }
+}

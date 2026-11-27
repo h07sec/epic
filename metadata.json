@@ -1,0 +1,8 @@
+{
+  "name": "Epic Walls",
+  "description": "Architectural wallpapers, 3D wall panels, and custom wall coverings by Epic Walls Indore with live Shiprocket shipping rates and QR checkout.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
