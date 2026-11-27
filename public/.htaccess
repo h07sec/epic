@@ -1,0 +1,28 @@
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # Block direct HTTP access to PHP config and helper files
+  RewriteRule ^api/config(\.sample)?\.php$ - [F,L]
+  RewriteRule ^api/shiprocket_helper\.php$ - [F,L]
+
+  # Map clean API paths to PHP endpoints on InfinityFree
+  RewriteRule ^api/shipping/status/?$ api/shipping/status.php [L,QSA]
+  RewriteRule ^api/shipping/rates/?$ api/shipping/rates.php [L,QSA]
+
+  # SPA fallback for client-side routes
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{REQUEST_URI} !^/api/
+  RewriteRule ^ index.html [L]
+</IfModule>
+
+<FilesMatch "^(config(\.sample)?\.php|shiprocket_helper\.php)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
